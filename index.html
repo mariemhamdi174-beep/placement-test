@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>End-of-Year Test – Prepare Level 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2a44;--blue:#3b5bdb;--ok:#2f9e44;--okbg:#d3f9d8;--bad:#e03131;--badbg:#ffe3e3}
+*{box-sizing:border-box}
+body{margin:0;background:#fbfaf7;color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:16px 16px 80px}
+h1,h2,h3{font-family:Fredoka,sans-serif;margin:0}
+h1{font-size:2.1rem;padding:20px 0 4px}
+h2{background:var(--blue);color:#fff;padding:8px 16px;border-radius:10px;margin:40px 0 8px;font-size:1.5rem}
+h3{font-size:1.1rem;margin:24px 0 8px}
+.id{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.id label{flex:1;min-width:200px;font-weight:700}
+.id input,textarea{width:100%;font:inherit;padding:8px 10px;border:2px solid #c9cfdd;border-radius:8px;background:#fff}
+.q,.cl,.bank{padding:10px 14px;margin:6px 0;border-radius:10px;background:#fff;border:2px solid #e3e6ee;white-space:pre-line}
+.bank{background:#eef1ff;white-space:normal}
+.q.ok,.b.ok{background:var(--okbg);border-color:var(--ok)}
+.q.bad,.b.bad{background:var(--badbg);border-color:var(--bad)}
+.b{display:inline-block;border:2px solid transparent;border-radius:8px;padding:0 4px}
+.w{margin:3px 4px;padding:2px 6px;border-color:#e3e6ee;background:#fff}
+input[type=text]{width:7em;font:inherit;border:0;border-bottom:2px solid var(--ink);background:transparent;text-align:center;padding:0 2px;margin:0 3px}
+select{font:inherit;border:1px solid #aab;border-radius:6px;background:#fff;max-width:11em}
+button{font:inherit;cursor:pointer;border-radius:8px;border:2px solid var(--blue);background:#fff;color:var(--blue);padding:2px 12px;margin:2px 4px}
+button:disabled{cursor:default;opacity:.8}
+.opts button{border-color:#c9cfdd;color:var(--ink);margin:4px 6px 0 0}
+.opts button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+#go{display:block;margin:32px auto 0;font-size:1.2rem;padding:10px 36px;background:var(--blue);color:#fff}
+textarea{min-height:140px}.cnt{color:#667;font-size:.9rem}
+audio{width:100%;margin:6px 0}
+.res{background:#fff;border:3px solid var(--blue);border-radius:16px;padding:20px;margin-top:32px;white-space:pre-line}
+.res .n{font:600 3rem/1.1 Fredoka,sans-serif;color:var(--blue)}
+:focus-visible{outline:3px solid #f59f00;outline-offset:2px}
+</style></head><body><main>
+<h1>End-of-Year Test</h1>
+<div>Prepare Level 1 · You have two tries for each question.</div>
+<div class="id"><label>Name<input id="nm" type="text" style="width:100%;text-align:left;border:2px solid #c9cfdd;border-radius:8px;padding:8px 10px;background:#fff;margin:0"></label>
+<label>Class<input id="cl" type="text" style="width:100%;text-align:left;border:2px solid #c9cfdd;border-radius:8px;padding:8px 10px;background:#fff;margin:0"></label></div>
+<div id="app"></div>
+<script>
+const $=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const post=(u,d)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)}).then(r=>{if(!r.ok)throw 0;return r.json()});
+const LET='ABC',S={};
+const WORDS='art bank beautiful bird cook cow dance daughter doctor dog dollar draw driver euro funny geography glasses great history elephant husband interesting maths parents pence pound run science sheep shirt shoe singer skirt son take teacher tired trousers waitress walk wife'.split(' ');
+const GROUPS=['Verbs','Adjectives','Family','Things to wear','Money','Jobs','Animals','Subjects at school'];
+const EX={
+1:{t:'Choose the correct answer, A, B or C.',k:'mcq',q:[['Learning English is really ___.','interested|excited|important'],['We can’t buy a car because they are too ___.','boring|cheap|expensive'],['He always ___ his homework before dinner.','makes|does|studies'],['I can’t ___ good photographs.','take|do|make'],['His little brother is not very good at ___ a ball.','running|playing|catching'],['Who ___ your bed?','makes|sleeps|does'],['My mother usually ___ her room after breakfast.','does|tidies|makes'],['It’s usually ___ and cold in winter.','rain|windy|snow']]},
+2:{t:'Put the words into the correct group. Choose a group for every word.',k:'sort'},
+3:{t:'Complete the words in the sentences.',k:'gap',q:[['Our teacher is very ___. She’s only twenty-five years old.','y'],['The test was ___. We finished it really quickly.','e'],['I like travelling by bus but it’s really ___. I’m always late for school.','s'],['The ___ wasn’t good on my holidays in England. It rained all the time.','w'],['When I ___ home after the football match, nobody was home.','a'],['What’s your father’s ___? Is he a doctor?','j'],['My dad always ___ up before us because he makes our breakfast.','g'],['I sometimes ___ dinner on a Friday night.','c']]},
+4:{t:'Complete the text with the words in the box. There are four you do not need to use.',k:'cloze',sel:1,bank:'boring cold famous favourite plate restaurants safe sitting swim tickets visited waitress',text:'My name is Isabella and I come from Spain. I’m fifteen years old and I go to school in Barcelona.\n\nBarcelona is (1) ___ for its museums and churches. It’s also got beautiful beaches. Many people go there to (2) ___ in the sea. There are many tourists in the spring and summer. The weather is always very good. It’s never too hot or too (3) ___. There are also many (4) ___ in Barcelona with great Spanish food.\n\nToday it’s my birthday and I’m with my best friends, Louisa and Laura. We’re (5) ___ in a small café and we’re having ice cream. It’s my (6) ___ food. In the morning we (7) ___ some of Barcelona’s museums. They were really interesting but the (8) ___ were expensive.'},
+5:{t:'Complete the sentences with one word in each gap.',k:'gap',q:[['I drink lots of milk ___ it’s good for me.'],['It’s ___ cold to play in the park. It’s snowing.'],['How ___ sugar do you have in your tea?'],['What can you see ___ your bedroom window? Can you see your garden?'],['Liz ___ got short dark hair and blue eyes.'],['___ we go for a picnic? The weather is fantastic.'],['My mother always has eggs for breakfast. She likes ___ a lot.'],['___ she come from England?']]},
+6:{t:'Complete the sentences with the correct form of the verb in brackets.',k:'gap',q:[['My mum ___ (not like) the film. It wasn’t interesting.'],['___ (be) all your friends at your party yesterday?'],['My dad ___ (cook) dinner now. He’s a good cook.'],['It ___ (not be) very warm yesterday but we played outside.'],['Her brother ___ (not have got) blue eyes. His eyes are green.'],['He never ___ (get up) early on Sundays. He sleeps until 10.00 o’clock.'],['When ___ he ___ (practise) the cello?'],['Quick! The bus ___ (leave)!']]},
+7:{t:'Complete the sentences with the correct form of the verb in brackets.',k:'gap',q:[['A: Where ___ ___ ___ (live)?\nB: She lives in London.'],['A: Why ___ ___ ___ (feed) the cat?\nB: Because it’s hungry.'],['A: How ___ ___ ___ (be) last holiday?\nB: A week.'],['A: ___ ___ ___ (have) a new car?\nB: Yes, he has and it’s fantastic.'],['A: ___ ___ ___ (sleep) on the sofa?\nB: Yes, she is. Be quiet!'],['A: How ___ ___ ___ (go) to school?\nB: They go by bus.'],['A: Who ___ ___ (sit) next to Martin?\nB: Sylvia is.'],['A: ___ ___ ___ (ride) a horse?\nB: No, I can’t.']]},
+8:{t:'Complete the text with between one and three words in each gap. Use the words from the box to help you.',k:'cloze',bank:'be have house mother not like not need small visit',text:'Alice and her brother (1) ___ on holiday. It’s summer and they (2) ___ to go to school. They (3) ___ fun in a small village in Germany. They go there every year because it’s their (4) ___ village. There aren’t many (5) ___ there because the village is small. It’s (6) ___ than their friend’s village in Portugal. They (7) ___ Portugal last summer but they (8) ___ it. It was too hot!'},
+9:{t:'Lucy has a band with two friends. Listen to an interview with Lucy and complete the sentences.',k:'gap',audio:1,q:[['Lucy ___ in a band.'],['Lucy finishes school at ___ o’clock every day.'],['Lucy can play the ___.'],['In her free time, Lucy enjoys ___ with her family.'],['Lucy and her band were in Paris last ___.']]},
+10:{t:'Read the text. Choose the correct answer, A, B or C.',k:'mcq',pass:['Clare is eight years old and lives in Manchester. She has a big family. Her two older brothers, Mike and Tom, are doctors. They work in a big hospital. Her brothers work a lot and they only come home to visit sometimes. When they come home, Clare wants to play with them but they are usually tired and sleep all the time. Clare also has two sisters. They are twins and live at home. They are 17 years old. They go to school in Manchester.','This weekend is special because it’s their mum’s birthday. All the family are at home. It’s sunny and Clare, Tom and their sisters are all in the garden helping their mum. Mike is reading a book in the living room. Their dad is in the kitchen. He is making a birthday cake for Mum.','The weather is usually warm and dry on her mum’s birthday. Yesterday the weather wasn’t good. It was very cool and it rained all day, and Clare was sad. But today everyone is home and she’s really happy.'],q:[['How many people are there in Clare’s family?','2|7|8'],['Who does Claire live with?','Her parents and her sisters.|Her parents, her brothers and her sisters.|Her parents, her sisters and one brother.'],['Why is all the family at home today?','It’s Clare’s birthday.|It’s her mum’s birthday.|It’s her dad’s birthday.'],['What is her dad doing?','He’s working in the garden.|He’s cooking.|He’s reading a book.'],['What was the weather like yesterday?','sunny and hot|warm and dry|cold and wet']]},
+11:{t:'Write about a shop that you visited and you liked. Write about 35 words.',k:'write',hints:['Where was it?','When were you there?','Who was with you?','What things were there in that shop?','Why did you like it?']}
+};
+const SEC=[['Vocabulary',[1,2,3,4]],['Grammar',[5,6,7,8]],['Listening',[9]],['Reading',[10]],['Writing',[11]]];
+
+function reg(id,node,get,after){S[id]={tries:0,done:false,node,get,after,val:''}}
+async function check(id,val){
+  const s=S[id];if(s.done||s.busy||!String(val).replace(/\s/g,''))return;s.busy=1;let r;
+  try{r=(await post('/api/check',{id,a:val})).ok}catch(e){s.busy=0;alert('No connection. Please try again.');return}
+  s.busy=0;s.tries++;if(s.tries==1)s.first=val;s.val=val;s.done=r||s.tries>1;
+  s.node.classList.remove('ok','bad');s.node.classList.add(r?'ok':'bad');s.after(r,s.done);
+}
+function mcq(id,text,opts){
+  const n=$('div',{className:'q'},text.replace('___','_____')),row=$('div',{className:'opts'});
+  const bs=opts.split('|').map((o,i)=>$('button',{type:'button',textContent:LET[i]+'  '+o,onclick:()=>{S[id].pick=bs[i];check(id,LET[i])}}));
+  row.append(...bs);n.append(row);
+  reg(id,n,()=>S[id].val,(r,d)=>{bs.forEach(b=>b.classList.remove('ok','bad'));const p=S[id].pick;p.classList.add(r?'ok':'bad');p.disabled=true;if(d)bs.forEach(b=>b.disabled=true)});
+  return n;
+}
+function gap(id,text,pre,inline){
+  const n=$(inline?'span':'div',{className:inline?'b':'q'}),ins=[];
+  text.split('___').forEach((p,i,a)=>{n.append(p);if(i<a.length-1){const x=$('input',{type:'text',value:i?'':pre||'',autocomplete:'off',autocapitalize:'off',spellcheck:false,oninput:()=>n.classList.remove('bad')});x.setAttribute('autocorrect','off');ins.push(x);n.append(x)}});
+  const get=()=>ins.map(x=>x.value).join(' '),b=$('button',{type:'button',textContent:inline?'✓':'Check',onclick:()=>check(id,get())});
+  n.append(b);reg(id,n,get,(r,d)=>{if(d){ins.forEach(x=>x.disabled=true);b.hidden=true}});
+  return n;
+}
+function pick(id,bank){
+  const s=$('select',{onchange:()=>check(id,s.value)},$('option',{value:'',textContent:'…'}),...bank.split(' ').sort().map(w=>$('option',{value:w,textContent:w})));
+  const n=$('span',{className:'b'},s);reg(id,n,()=>s.value,(r,d)=>{if(d)s.disabled=true});return n;
+}
+function cloze(ex,e){
+  const box=$('div',{className:'cl'});let k=0;
+  e.text.split('\n\n').forEach(par=>{const p=$('p');par.split('___').forEach((t,i,a)=>{p.append(t);if(i<a.length-1){const id=ex+'.'+(++k);p.append(e.sel?pick(id,e.bank):gap(id,'___','',1))}});box.append(p)});
+  return box;
+}
+function sorter(){
+  const box=$('div'),sel={};
+  WORDS.forEach(w=>{const s=$('select',{},$('option',{value:'',textContent:'…'}),...GROUPS.map((g,i)=>$('option',{value:i,textContent:g})));const b=$('span',{className:'b w'},w+' ',s);sel[w]=[s,b];box.append(b)});
+  const get=()=>Object.fromEntries(WORDS.map(w=>[w,sel[w][0].value]));
+  const btn=$('button',{type:'button',textContent:'Check',onclick:async()=>{
+    const s=S['2'];if(s.done||s.busy)return;const m=get();
+    if(Object.values(m).includes('')&&!confirm('Some words have no group yet. Check anyway?'))return;
+    s.busy=1;let r;try{r=(await post('/api/check',{id:'2',a:m})).r}catch(e){s.busy=0;alert('No connection. Please try again.');return}
+    s.busy=0;s.tries++;if(s.tries==1)s.first=m;s.val=m;
+    WORDS.forEach(w=>{const[x,b]=sel[w];b.classList.remove('ok','bad');b.classList.add(r[w]?'ok':'bad');if(r[w])x.disabled=true});
+    if(s.tries>1||WORDS.every(w=>r[w])){s.done=true;WORDS.forEach(w=>sel[w][0].disabled=true);btn.hidden=true}
+  }});
+  S['2']={tries:0,done:false,get,val:{}};
+  box.append($('div',{},btn));return box;
+}
+
+const app=document.getElementById('app');let ta;
+SEC.forEach(([h,list])=>{
+  app.append($('h2',{textContent:h}));
+  list.forEach(n=>{
+    const e=EX[n];app.append($('h3',{textContent:n+'. '+e.t}));
+    if(e.audio)app.append($('audio',{controls:true,preload:'auto',src:'Activity9_0_rubric.mp3'}));
+    if(e.bank)app.append($('div',{className:'bank'},e.bank));
+    if(e.pass)e.pass.forEach(p=>app.append($('p',{textContent:p})));
+    if(e.k==='sort')app.append(sorter());
+    else if(e.k==='cloze')app.append(cloze(n,e));
+    else if(e.k==='write'){
+      app.append($('ul',{},...e.hints.map(x=>$('li',{textContent:x}))));
+      const c=$('div',{className:'cnt',textContent:'0 words'});
+      ta=$('textarea',{oninput:()=>{c.textContent=(ta.value.trim()?ta.value.trim().split(/\s+/).length:0)+' words'}});
+      app.append(ta,c);
+    }else e.q.forEach((q,i)=>app.append(e.k==='mcq'?mcq(n+'.'+(i+1),q[0],q[1]):gap(n+'.'+(i+1),q[0],q[1])));
+  });
+});
+const go=$('button',{id:'go',type:'button',textContent:'Submit test',onclick:submit});app.append(go);
+
+async function submit(){
+  const name=nm.value.trim();
+  if(!name){alert('Please write your name at the top first.');scrollTo(0,0);nm.focus();return}
+  const a={};let empty=ta.value.trim()?0:1;
+  for(const id in S){const s=S[id],v=s.get();a[id]={v,t:s.tries,f:s.first??null};if(id!=='2'&&!String(v).replace(/\s/g,''))empty++}
+  if(empty&&!confirm('You have '+empty+' empty answer(s). Submit anyway?'))return;
+  go.disabled=true;go.textContent='Sending… marking your writing';
+  let r;try{r=await post('/api/submit',{name,cls:cl.value.trim(),a,w:ta.value})}catch(e){go.disabled=false;go.textContent='Submit test';alert('Could not send your test. Check your internet and press Submit again.');return}
+  document.querySelectorAll('input,select,textarea,button').forEach(x=>x.disabled=true);
+  const w=r.writing,box=$('div',{className:'res'},$('div',{},'Well done, '+name+'!'),$('div',{className:'n',textContent:r.total+' / '+r.max}),$('div',{textContent:r.pct+'%'}));
+  if(w)box.append($('h3',{textContent:'Writing: '+w.score+' / 5'}),$('div',{textContent:w.comment}),$('h3',{textContent:'Corrected version'}),$('div',{textContent:w.corrected}));
+  if(!r.emailed)box.append($('p',{style:'color:#c92a2a',textContent:'Your teacher did not receive the result automatically. Please tell her.'}));
+  go.replaceWith(box);box.scrollIntoView({behavior:'smooth'});
+}
+</script></main></body></html>
